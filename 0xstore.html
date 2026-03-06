@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xStore — AI Privacy Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050507;
+    --bg2: #080810;
+    --bg3: #0d0d1a;
+    --cyan: #00f5d4;
+    --acid: #b8ff00;
+    --red: #ff2233;
+    --white: #e8eaf0;
+    --muted: #5a5d75;
+    --border: rgba(0,245,212,0.12);
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS BG ── */
+  #grid-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  /* ── SCANLINES ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.18) 2px,
+      rgba(0,0,0,0.18) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5,5,7,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--red); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  .nav-cta {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--cyan);
+    border: none;
+    padding: 0.6rem 1.4rem;
+    cursor: pointer;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .nav-cta:hover { background: var(--acid); transform: skewX(-2deg); }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10rem 4rem 6rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-tag::before { content: '// '; }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+    color: var(--white);
+  }
+
+  .glitch {
+    position: relative;
+    display: inline-block;
+    color: var(--cyan);
+  }
+
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .glitch::before {
+    color: var(--red);
+    animation: glitch1 3.5s infinite;
+    clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+  }
+
+  .glitch::after {
+    color: var(--acid);
+    animation: glitch2 3.5s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+  }
+
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-4px, 1px); opacity: 1; }
+    94% { transform: translate(4px, -1px); opacity: 1; }
+    96% { transform: translate(0); opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 88%, 100% { transform: translate(0); opacity: 0; }
+    90% { transform: translate(3px, 2px); opacity: 1; }
+    93% { transform: translate(-3px, -1px); opacity: 1; }
+    95% { transform: translate(0); opacity: 0; }
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 520px;
+    margin-bottom: 3rem;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+
+  .hero-sub em {
+    font-style: normal;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.9s;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--cyan);
+    border: none;
+    padding: 1rem 2.5rem;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--acid);
+    transform: translateX(-101%);
+    transition: transform 0.25s ease;
+  }
+
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 1rem 2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.2s;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    color: var(--cyan);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-family: var(--mono);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PROBLEM ── */
+  #problem {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 7rem 4rem;
+  }
+
+  .problem-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  h2 .accent { color: var(--cyan); }
+
+  .problem-text {
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    margin-top: 1.5rem;
+  }
+
+  .threat-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .threat-item {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1.2rem 1.5rem;
+    border: 1px solid var(--border);
+    background: rgba(255,34,51,0.04);
+    position: relative;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .threat-item.visible { opacity: 1; transform: translateX(0); }
+
+  .threat-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--red);
+  }
+
+  .threat-icon {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--red);
+    min-width: 24px;
+    padding-top: 2px;
+  }
+
+  .threat-title {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .threat-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how {
+    padding: 7rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 5rem;
+    max-width: 600px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    position: relative;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 2.8rem;
+    left: calc(16.6% + 1.5rem);
+    right: calc(16.6% + 1.5rem);
+    height: 1px;
+    background: linear-gradient(to right, var(--cyan), var(--muted), var(--cyan));
+  }
+
+  .step {
+    padding: 0 2rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .step.visible { opacity: 1; transform: translateY(0); }
+  .step:nth-child(2) { transition-delay: 0.15s; }
+  .step:nth-child(3) { transition-delay: 0.3s; }
+
+  .step:first-child { padding-left: 0; }
+  .step:last-child { padding-right: 0; }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--bg);
+    background: var(--cyan);
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+    position: relative;
+    z-index: 1;
+  }
+
+  .step h3 {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--white);
+  }
+
+  .step p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .step-code {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--cyan);
+    opacity: 0.6;
+    margin-top: 1.2rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── FEATURES ── */
+  #features {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 7rem 4rem;
+  }
+
+  .features-inner { max-width: 1200px; margin: 0 auto; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 4rem;
+  }
+
+  .feature-card {
+    background: var(--bg2);
+    padding: 2.5rem 2rem;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
+  }
+
+  .feature-card.visible { opacity: 1; transform: translateY(0); }
+  .feature-card:hover { background: var(--bg3); }
+
+  .feature-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover::after { opacity: 1; }
+
+  .feat-icon {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    color: var(--cyan);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .feat-title {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.7rem;
+    letter-spacing: -0.01em;
+  }
+
+  .feat-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .feat-tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(255,34,51,0.3);
+    padding: 0.2rem 0.5rem;
+    display: inline-block;
+    margin-top: 1.2rem;
+  }
+
+  /* ── TOKEN INFO ── */
+  #token {
+    padding: 7rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .token-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 4rem;
+    align-items: start;
+  }
+
+  .token-terminal {
+    background: #07070f;
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 2;
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    background: var(--bg3);
+    padding: 0.6rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-r { background: var(--red); }
+  .dot-y { background: #ffaa00; }
+  .dot-g { background: var(--acid); }
+
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-left: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .terminal-body { padding: 1.5rem 1.2rem; }
+
+  .t-line { display: flex; gap: 1rem; }
+  .t-key { color: var(--muted); min-width: 160px; }
+  .t-val { color: var(--cyan); }
+  .t-val.red { color: var(--red); }
+  .t-val.acid { color: var(--acid); }
+
+  .token-text p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+  }
+
+  .token-text p em {
+    font-style: normal;
+    color: var(--white);
+  }
+
+  /* ── SECURITY ── */
+  #security {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 7rem 4rem;
+  }
+
+  .security-inner { max-width: 1200px; margin: 0 auto; }
+
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .audit-card {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    background: rgba(0,245,212,0.02);
+  }
+
+  .audit-badge {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--acid);
+    border: 1px solid rgba(184,255,0,0.25);
+    padding: 0.2rem 0.6rem;
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+
+  .audit-firm {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+
+  .audit-date {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .audit-score {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .score-num {
+    font-family: var(--mono);
+    font-size: 2rem;
+    color: var(--cyan);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── CTA ── */
+  #cta {
+    padding: 8rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .cta-inner {
+    border: 1px solid var(--border);
+    padding: 5rem 4rem;
+    position: relative;
+    overflow: hidden;
+    background: rgba(0,245,212,0.02);
+  }
+
+  .cta-inner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,245,212,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-inner h2 { margin-bottom: 1.2rem; }
+
+  .cta-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+
+  .waitlist-form {
+    display: flex;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .waitlist-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-right: none;
+    padding: 0.85rem 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .waitlist-input::placeholder { color: var(--muted); }
+  .waitlist-input:focus { border-color: var(--cyan); }
+
+  .waitlist-btn {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--cyan);
+    border: none;
+    padding: 0.85rem 1.5rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+
+  .waitlist-btn:hover { background: var(--acid); }
+
+  .cta-note {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 1.2rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    background: var(--bg2);
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-logo {
+    font-family: var(--mono);
+    font-size: 1rem;
+    color: var(--cyan);
+    text-decoration: none;
+  }
+
+  .footer-logo span { color: var(--red); }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--cyan); }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── MOBILE MENU ── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: var(--cyan);
+    transition: all 0.3s;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 2rem; }
+
+    .nav-links, nav > .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    #hero { padding: 8rem 2rem 4rem; }
+
+    .problem-inner,
+    .token-grid { grid-template-columns: 1fr; gap: 3rem; }
+
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .steps::before { display: none; }
+    .step { padding: 0; }
+
+    .features-grid,
+    .audit-grid { grid-template-columns: 1fr; }
+
+    #problem, #features, #security, #cta { padding: 5rem 2rem; }
+    #how, #token { padding: 5rem 2rem; }
+    footer { padding: 2.5rem 2rem; }
+    #cta .cta-inner { padding: 3rem 2rem; }
+
+    .hero-stats { gap: 2rem; }
+
+    .waitlist-form { flex-direction: column; }
+    .waitlist-input { border-right: 1px solid var(--border); border-bottom: none; }
+    .waitlist-btn { clip-path: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="grid-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">0<span>x</span>Store</a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#how">Protocol</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#token">Token</a></li>
+    <li><a href="#security">Security</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Launch App</button>
+  <button class="hamburger" id="ham" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<div style="position:relative;z-index:1">
+<section id="hero">
+  <p class="hero-tag">Encrypted. Autonomous. Sovereign.</p>
+  <h1>
+    Your chain.<br>
+    <span class="glitch" data-text="Invisible.">Invisible.</span>
+  </h1>
+  <p class="hero-sub">
+    0xStore is an <em>AI-native privacy protocol</em> that anonymizes your on-chain identity, fragments transaction history, and severs the link between wallet and entity — automatically.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})"><span>Launch App</span></button>
+    <a href="#how" class="btn-ghost">Read the Protocol</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">0.000</span>
+      <span class="stat-label">Traceable footprint</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">256-bit</span>
+      <span class="stat-label">ZK encryption layer</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">&lt;2s</span>
+      <span class="stat-label">AI routing latency</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">∅</span>
+      <span class="stat-label">Logs retained</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="problem-inner">
+    <div>
+      <span class="section-label">The Problem</span>
+      <h2>Every wallet is a <span class="accent">surveillance device.</span></h2>
+      <p class="problem-text">Public blockchains were not built for privacy. Every address, every transfer, every contract interaction is permanently indexed — visible to anyone with a blockchain explorer and intent to surveil.</p>
+      <p class="problem-text" style="margin-top:1rem">Chain analysis firms, institutional trackers, and state-level surveillance already map your financial life in real time. You are not anonymous. You are legible.</p>
+    </div>
+    <ul class="threat-list">
+      <li class="threat-item">
+        <span class="threat-icon">[!]</span>
+        <div>
+          <div class="threat-title">On-chain Identity Mapping</div>
+          <div class="threat-desc">Wallet clustering algorithms link pseudonymous addresses to real identities through transaction graph analysis and exchange KYC data correlation.</div>
+        </div>
+      </li>
+      <li class="threat-item">
+        <span class="threat-icon">[!]</span>
+        <div>
+          <div class="threat-title">Transaction Graph Analysis</div>
+          <div class="threat-desc">Every transfer is a node in a publicly visible graph. Heuristic tracing can follow funds across hundreds of hops with high confidence.</div>
+        </div>
+      </li>
+      <li class="threat-item">
+        <span class="threat-icon">[!]</span>
+        <div>
+          <div class="threat-title">MEV & Front-running</div>
+          <div class="threat-desc">Your pending transactions sit in public mempools. Adversarial bots extract value by observing your intent before execution.</div>
+        </div>
+      </li>
+      <li class="threat-item">
+        <span class="threat-icon">[!]</span>
+        <div>
+          <div class="threat-title">Compliance-forced Deanonymization</div>
+          <div class="threat-desc">FATF Travel Rule and VASP regulations compel centralized entities to expose your transaction metadata on demand.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-header">
+    <span class="section-label">The Protocol</span>
+    <h2>Three layers.<br><span class="accent">Zero exposure.</span></h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Intercept</h3>
+      <p>Your transaction enters the 0xStore relay before reaching any public mempool. The AI layer inspects intent, strips metadata, and assigns an ephemeral proxy identity with no historical link.</p>
+      <div class="step-code">> init_relay() → assign_ephemeral_id()</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Fragment</h3>
+      <p>The AI anonymization engine breaks your transaction into cryptographically sealed sub-transactions, routes them through an obfuscation mesh, and generates zero-knowledge proofs of validity without revealing counterparties.</p>
+      <div class="step-code">> zkp_generate() → mesh_route()</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Settle</h3>
+      <p>Fragments reassemble at the destination with on-chain finality. The AI continuously monitors for pattern-recognition attacks and adapts routing entropy in real time to defeat emerging surveillance heuristics.</p>
+      <div class="step-code">> settle(fragments) → purge_trace()</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-inner">
+    <span class="section-label">Core Architecture</span>
+    <h2>Built for <span class="accent">adversarial environments.</span></h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feat-icon">[ZK]</span>
+        <div class="feat-title">Zero-Knowledge Proofs</div>
+        <div class="feat-desc">Prove transaction validity without revealing sender, receiver, or amount. Every proof is generated client-side — your data never leaves your device unencrypted.</div>
+        <span class="feat-tag">Cryptographic</span>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">[AI]</span>
+        <div class="feat-title">Adaptive AI Routing</div>
+        <div class="feat-desc">A reinforcement-learning engine continuously evolves transaction routing strategy, learning from surveillance patterns to stay ahead of chain analysis heuristics.</div>
+        <span class="feat-tag">Machine Learning</span>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">[ID]</span>
+        <div class="feat-title">Ephemeral Identity Layer</div>
+        <div class="feat-desc">Every session generates a fresh cryptographic identity. There is no persistent wallet address visible on-chain — your true key never touches a public node.</div>
+        <span class="feat-tag">Privacy</span>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">[MX]</span>
+        <div class="feat-title">Obfuscation Mesh</div>
+        <div class="feat-desc">Transactions are fragmented across a decentralized network of privacy nodes, each contributing plausible deniability to every packet in transit.</div>
+        <span class="feat-tag">Network</span>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">[SH]</span>
+        <div class="feat-title">Smart Threat Detection</div>
+        <div class="feat-desc">Real-time AI monitors for front-running, MEV extraction, and surveillance probes. Anomalous patterns trigger automatic rerouting and identity refresh.</div>
+        <span class="feat-tag">Defense</span>
+      </div>
+      <div class="feature-card">
+        <span class="feat-icon">[DS]</span>
+        <div class="feat-title">Decentralized Storage</div>
+        <div class="feat-desc">Transaction data is cryptographically sharded and distributed. No single node holds recoverable information. Deletion is permanent and verifiable.</div>
+        <span class="feat-tag">Storage</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKEN -->
+<section id="token">
+  <div class="section-header">
+    <span class="section-label">Protocol Token</span>
+    <h2>$0XS — <span class="accent">The privacy unit.</span></h2>
+  </div>
+  <div class="token-grid">
+    <div class="token-terminal">
+      <div class="terminal-header">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="terminal-title">0xstore_tokenomics.sh</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-key">TOKEN_SYMBOL</span><span class="t-val">$0XS</span></div>
+        <div class="t-line"><span class="t-key">TOTAL_SUPPLY</span><span class="t-val">100,000,000</span></div>
+        <div class="t-line"><span class="t-key">NETWORK</span><span class="t-val">EVM-compatible</span></div>
+        <div class="t-line"><span class="t-key">CONSENSUS</span><span class="t-val">Proof-of-Privacy</span></div>
+        <div class="t-line"><span class="t-key">NODE_REWARDS</span><span class="t-val acid">40%</span></div>
+        <div class="t-line"><span class="t-key">PROTOCOL_TREASURY</span><span class="t-val acid">25%</span></div>
+        <div class="t-line"><span class="t-key">TEAM_VESTING</span><span class="t-val acid">15% / 4yr</span></div>
+        <div class="t-line"><span class="t-key">PUBLIC_SALE</span><span class="t-val acid">20%</span></div>
+        <div class="t-line"><span class="t-key">GOVERNANCE</span><span class="t-val">On-chain DAO</span></div>
+        <div class="t-line"><span class="t-key">BURN_MECHANISM</span><span class="t-val red">Active</span></div>
+        <div class="t-line"><span class="t-key">AUDIT_STATUS</span><span class="t-val acid">Verified</span></div>
+      </div>
+    </div>
+    <div class="token-text">
+      <p>$0XS is the native utility and governance token of the 0xStore protocol. It is used to pay for privacy services, stake as a privacy node operator, and participate in protocol governance.</p>
+      <p>Node operators stake $0XS to join the obfuscation mesh. In return, they earn a proportional share of all protocol fees — paid in $0XS. The more nodes, the stronger the privacy guarantee for every user.</p>
+      <p>A percentage of every protocol fee is <em>permanently burned</em>, creating deflationary pressure as network usage grows. Privacy and value accrual are structurally aligned.</p>
+      <p>There are no VCs with preferred terms. There are no insider allocation cliffs hidden in footnotes. <em>Token distribution is public, verifiable, and final.</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="security-inner">
+    <span class="section-label">Security</span>
+    <h2>Audited. <span class="accent">Verified. Adversarially tested.</span></h2>
+    <div class="audit-grid">
+      <div class="audit-card">
+        <span class="audit-badge">Completed</span>
+        <div class="audit-firm">Halborn Security</div>
+        <div class="audit-date">AUDIT DATE — Q4 2024</div>
+        <div class="audit-score">
+          <span class="score-num">0</span>
+          <span class="score-label">Critical issues<br>found</span>
+        </div>
+      </div>
+      <div class="audit-card">
+        <span class="audit-badge">Completed</span>
+        <div class="audit-firm">Trail of Bits</div>
+        <div class="audit-date">AUDIT DATE — Q1 2025</div>
+        <div class="audit-score">
+          <span class="score-num">0</span>
+          <span class="score-label">High severity<br>findings</span>
+        </div>
+      </div>
+      <div class="audit-card">
+        <span class="audit-badge">Ongoing</span>
+        <div class="audit-firm">Bug Bounty Program</div>
+        <div class="audit-date">LIVE — $500K POOL</div>
+        <div class="audit-score">
+          <span class="score-num">$500K</span>
+          <span class="score-label">Max payout<br>per critical</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-inner">
+    <span class="section-label">Access</span>
+    <h2>Get early <span class="accent">protocol access.</span></h2>
+    <p class="cta-sub">Join the waitlist. When the protocol launches, waitlist members receive priority access and a reduced fee rate — permanently locked to their address.</p>
+    <div class="waitlist-form">
+      <input type="email" class="waitlist-input" placeholder="wallet@address.eth or email" id="wl-input">
+      <button class="waitlist-btn" id="wl-btn" onclick="handleWaitlist()">Request Access</button>
+    </div>
+    <p class="cta-note" id="wl-msg">// No spam. No data sold. Your address is encrypted on submission.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">0<span>x</span>Store</a>
+    <ul class="footer-links">
+      <li><a href="#">Whitepaper</a></li>
+      <li><a href="#">GitHub</a></li>
+      <li><a href="#">Docs</a></li>
+      <li><a href="#">Governance</a></li>
+      <li><a href="#">Discord</a></li>
+      <li><a href="#">Twitter / X</a></li>
+    </ul>
+    <span class="footer-copy">© 2025 0xStore Protocol. All rights reserved.</span>
+  </div>
+</footer>
+</div>
+
+<script>
+// ── GRID CANVAS ANIMATION ──
+const canvas = document.getElementById('grid-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], cols, rows;
+const CELL = 60;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cols = Math.ceil(W / CELL) + 1;
+  rows = Math.ceil(H / CELL) + 1;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Data packets
+for (let i = 0; i < 28; i++) {
+  particles.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.6,
+    vy: (Math.random() - 0.5) * 0.6,
+    size: Math.random() * 2 + 1,
+    alpha: Math.random() * 0.4 + 0.1,
+    color: Math.random() > 0.7 ? '#ff2233' : '#00f5d4',
+    trail: []
+  });
+}
+
+function drawGrid() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(0,245,212,0.07)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= cols; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * CELL, 0);
+    ctx.lineTo(x * CELL, H);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= rows; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * CELL);
+    ctx.lineTo(W, y * CELL);
+    ctx.stroke();
+  }
+
+  // Grid dots
+  ctx.fillStyle = 'rgba(0,245,212,0.18)';
+  for (let x = 0; x <= cols; x++) {
+    for (let y = 0; y <= rows; y++) {
+      ctx.beginPath();
+      ctx.arc(x * CELL, y * CELL, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Particles
+  particles.forEach(p => {
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 12) p.trail.shift();
+
+    // Trail
+    for (let i = 0; i < p.trail.length - 1; i++) {
+      const alpha = (i / p.trail.length) * p.alpha * 0.5;
+      ctx.strokeStyle = p.color.replace(')', `,${alpha})`).replace('rgb', 'rgba');
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(p.trail[i].x, p.trail[i].y);
+      ctx.lineTo(p.trail[i + 1].x, p.trail[i + 1].y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = p.color.replace(')', `,${p.alpha})`).replace('rgb', 'rgba');
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < -20 || p.x > W + 20) p.vx *= -1;
+    if (p.y < -20 || p.y > H + 20) p.vy *= -1;
+  });
+}
+
+function loop() {
+  drawGrid();
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ── INTERSECTION OBSERVER ──
+const observed = document.querySelectorAll('.threat-item, .step, .feature-card');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+observed.forEach(el => io.observe(el));
+
+// ── WAITLIST ──
+function handleWaitlist() {
+  const input = document.getElementById('wl-input');
+  const msg = document.getElementById('wl-msg');
+  const btn = document.getElementById('wl-btn');
+  if (!input.value.trim()) {
+    msg.style.color = '#ff2233';
+    msg.textContent = '// Error: input required before access is granted.';
+    return;
+  }
+  btn.textContent = 'Access Queued';
+  btn.style.background = '#b8ff00';
+  btn.disabled = true;
+  input.disabled = true;
+  msg.style.color = '#b8ff00';
+  msg.textContent = '// Identity encrypted and queued. You will be contacted through the protocol.';
+  input.value = '';
+}
+
+// ── HAMBURGER (mobile) ──
+document.getElementById('ham').addEventListener('click', () => {
+  const links = document.querySelector('.nav-links');
+  const cta = document.querySelector('nav > .nav-cta');
+  if (!links) return;
+  const open = links.style.display === 'flex';
+  links.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:fixed;top:60px;left:0;right:0;background:rgba(5,5,7,0.97);padding:2rem;gap:1.5rem;border-bottom:1px solid rgba(0,245,212,0.12);z-index:99';
+  if (cta) cta.style.display = open ? '' : 'none';
+});
+</script>
+</body>
+</html>
